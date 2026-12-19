@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RDF & RDFS – fiche interactive MLBDA</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fa;--sf:#fff;--tx:#15213b;--mu:#5a667f;--bd:#d5dcea;--uri:#2457d6;--uribg:#e3ebff;--bn:#12935a;--bnbg:#dcf5e8;--lit:#b4531a;--litbg:#fdebdc;--new:#fff3b8;--ok:#12935a;--ko:#c2331f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--sf:#18213a;--tx:#e6ebf7;--mu:#96a3bf;--bd:#2c3858;--uri:#8fb0ff;--uribg:#1d2d5a;--bn:#59d49a;--bnbg:#133a2b;--lit:#ffb27a;--litbg:#432a17;--new:#4a4310;--ok:#59d49a;--ko:#ff8f7c;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+header{padding:28px 20px 12px;max-width:920px;margin:auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--mu);max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
+nav div{max-width:920px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav button{font:600 14px inherit;font-family:inherit;white-space:nowrap;border:1px solid transparent;background:none;color:var(--mu);padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--tx);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--uri);outline-offset:2px}
+main{max-width:920px;margin:auto;padding:20px 20px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:26px;margin:4px 0 12px;letter-spacing:-.01em}
+h3{font-size:18px;margin:22px 0 8px}
+p{max-width:68ch}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+pre{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:600;font-size:14px;border:1.5px solid}
+.U{background:var(--uribg);color:var(--uri);border-color:var(--uri)}
+.B{background:var(--bnbg);color:var(--bn);border-color:var(--bn);border-radius:99px}
+.L{background:var(--litbg);color:var(--lit);border-color:var(--lit);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.tr.new{background:var(--new)}.tr small{color:var(--mu);font-family:"Schibsted Grotesk",sans-serif;font-size:13px}
+.tr span.t{padding:1px 7px;border-radius:5px;background:var(--uribg);color:var(--uri)}
+.tr span.t.l{background:var(--litbg);color:var(--lit)}
+select,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row label{display:flex;flex-direction:column;font-size:14px;color:var(--mu);gap:4px}
+.verdict{margin-top:12px;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--uri)}.opt.good{border-color:var(--ok);background:var(--bnbg)}.opt.bad{border-color:var(--ko)}
+.btn{font:600 15px inherit;font-family:inherit;background:var(--uri);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0f1626}}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.sw input{margin-top:6px;width:18px;height:18px}
+dl{margin:0}dt{font-weight:800;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.tip{border-left:4px solid var(--uri);padding:4px 12px;background:var(--uribg);border-radius:0 8px 8px 0;margin:14px 0}
+@media (prefers-reduced-motion:no-preference){section.on{animation:in .2s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header>
+<h1>RDF & RDFS : le cours en interactif</h1>
+<p>MLBDA, cours 8 (Bernd Amann). Le modèle de triplets, la syntaxe Turtle, les collections, RDFS et l’inférence. Manipule les exemples, puis teste-toi au quiz.</p>
+</header>
+<nav><div role="tablist" id="tabs"></div></nav>
+<main>
+
+<section id="s0">
+<h2>Pourquoi RDF ?</h2>
+<p>XML sert à échanger des données semi-structurées, mais il ne fait qu’un <b>traitement syntaxique des noms</b> : il ne distingue ni entités, ni propriétés, ni associations, et la relation élément/sous-élément a plusieurs lectures possibles (composition, héritage…).</p>
+<div class="grid">
+<div class="box"><b>Ce que le Web sémantique veut exprimer</b><ul><li>« comédie » est un genre de film</li><li><code>seance</code> et <code>heure</code> sont synonymes</li><li><code>rue</code> fait partie d’une adresse</li><li>« R. de Niro » = « Robert de Niro »</li></ul></div>
+<div class="box"><b>Les standards</b><ul><li><b>RDF</b> : données (métadonnées)</li><li><b>RDFS</b> : schémas, connaissances</li><li><b>SPARQL</b> : interrogation</li><li>entrepôts RDF / SPARQL endpoints</li></ul></div>
+</div>
+<div class="box"><b>Frise des Webs vue dans le cours</b>
+<ul><li><b>HTML</b> : connecter des documents (URI, HTTP)</li><li><b>XML</b> : publier des données semi-structurées (XPath, XQuery, XSLT)</li><li><b>Services Web</b> : WSDL, SOAP, UDDI</li><li><b>Web social</b> : connecter les personnes</li><li><b>Web des objets</b> : RFID, capteurs</li><li><b>Web sémantique</b> : connecter ressources et connaissances (RDF, SPARQL)</li></ul></div>
+<div class="tip"><b>Recommandations W3C à retenir :</b> 1999 RDF Model and Syntax, 2004 RDF Schema (RDFS), 2004 RDF Semantics. Plusieurs syntaxes : Turtle/N3, N-Triples, RDF/JSON, RDF/XML.</div>
+</section>
+
+<section id="s1">
+<h2>Le modèle : triplets et graphes</h2>
+<p>Une déclaration RDF est un <b>triplet (sujet, prédicat, objet)</b>. Un dataset RDF est un ensemble de triplets, donc un <b>graphe orienté étiqueté</b> : sujets et objets sont les nœuds, le prédicat étiquette l’arc.</p>
+<div class="box">
+<b>Trois ensembles de termes</b>
+<p><span class="chip U">U</span> URI (ressources identifiées) &nbsp; <span class="chip B">B</span> nœuds blancs (ressources anonymes, <code>_:x</code>) &nbsp; <span class="chip L">L</span> littéraux (valeurs : <code>"Henri II"</code>)</p>
+<p class="mono">Triplet RDF : (s, p, o) ∈ (U ∪ B) × U × (U ∪ L ∪ B)</p>
+<p style="margin:0;color:var(--mu)">Dans les schémas du cours : ovale bleu = URI, cercle vert = nœud blanc, rectangle = littéral.</p>
+</div>
+<h3>Teste la règle : ce triplet est-il valide ?</h3>
+<div class="box">
+<div class="row">
+<label>Sujet<select id="ts"><option value="U">URI</option><option value="B">Nœud blanc</option><option value="L">Littéral</option></select></label>
+<label>Prédicat<select id="tp"><option value="U">URI</option><option value="B">Nœud blanc</option><option value="L">Littéral</option></select></label>
+<label>Objet<select id="to"><option value="U">URI</option><option value="B">Nœud blanc</option><option value="L">Littéral</option></select></label>
+</div>
+<div class="verdict" id="tv"></div>
+</div>
+<h3>Nœud blanc</h3>
+<p>Une ressource sans URI, vue comme une <b>variable quantifiée existentiellement</b> : « il existe une ressource, mais on ne sait pas laquelle ». Elle peut être sujet ou objet, jamais prédicat.</p>
+<pre>:paul :pere _:xx .
+_:xx :datenaissance "12 juin" .</pre>
+<h3>Espaces de noms</h3>
+<p>Un préfixe remplace le début d’une URI. Avec <code>@prefix asws: &lt;http://www.asws.com/rois#&gt; .</code>, <code>asws:r1</code> désigne <code>http://www.asws.com/rois#r1</code>. Deux préfixes qui pointent vers la même URI (par exemple <code>asws:</code> et <code>:</code>) désignent le même espace de noms.</p>
+<h3>Types de base RDF</h3>
+<dl>
+<dt><code>rdfs:Resource</code></dt><dd>ensemble des ressources (nœuds et propriétés)</dd>
+<dt><code>rdf:Property</code></dt><dd>URI qui identifient des propriétés</dd>
+<dt><code>rdf:Statement</code></dt><dd>déclaration : triplet (sujet, propriété, objet)</dd>
+<dt><code>rdf:type</code></dt><dd>associe une ressource à son type : <code>asws:epoux rdf:type rdf:Property .</code></dd>
+</dl>
+</section>
+
+<section id="s2">
+<h2>Syntaxe Turtle</h2>
+<p>Clique sur une expression pour voir les triplets qu’elle représente.</p>
+<div class="box" id="tur"></div>
+<div class="tip"><b>Littéraux :</b> <code>"valeur"@fr</code> (langue) ou <code>"false"^^xsd:boolean</code> (type XML Schema). <b>Raccourci :</b> <code>a</code> = <code>rdf:type</code>.</div>
+<h3>Même graphe, deux syntaxes</h3>
+<div class="grid">
+<div><b>Turtle</b><pre>:luc a :Professeur ;
+  :vehicule [ a :Voiture ;
+              :marque "Peugeot" ] .</pre></div>
+<div><b>RDF/XML</b><pre>&lt;rdf:Description rdf:about=".../luc"&gt;
+ &lt;vehicule&gt;
+  &lt;rdf:Description&gt;
+   &lt;marque&gt;Peugeot&lt;/marque&gt;
+   &lt;rdf:type rdf:resource=".../Voiture"/&gt;
+  &lt;/rdf:Description&gt;
+ &lt;/vehicule&gt;
+ &lt;rdf:type rdf:resource=".../Professeur"/&gt;
+&lt;/rdf:Description&gt;</pre></div>
+</div>
+<p><b>RDF/XML :</b> <code>rdf:RDF</code> est la racine ; <code>rdf:Description</code> définit une ressource ; <code>rdf:about</code> donne l’URI d’une nouvelle ressource, <code>rdf:resource</code> référence une ressource existante ; sans aucun des deux, c’est un nœud blanc. Syntaxe abrégée : une propriété littérale devient un attribut, et <code>rdf:Description</code> est remplacé par la classe de la ressource.</p>
+</section>
+
+<section id="s3">
+<h2>Collections et listes</h2>
+<div class="grid">
+<div class="box"><b>Collections (conteneurs)</b>
+<ul><li><code>rdf:Bag</code> : multi-ensemble</li><li><code>rdf:Seq</code> : séquence ordonnée</li><li><code>rdf:Alt</code> : énumération d’alternatives</li></ul>
+Appartenance : propriétés <code>rdf:_1</code>, <code>rdf:_2</code>…</div>
+<div class="box"><b>Listes</b>
+<ul><li><code>rdf:List</code> : type liste</li><li><code>rdf:first</code> : premier élément</li><li><code>rdf:rest</code> : liste restante</li><li><code>rdf:nil</code> : liste vide</li></ul></div>
+</div>
+<h3>Construis une liste</h3>
+<div class="box"><div class="row"><label>Éléments (séparés par des espaces)<input type="text" id="li" value=":paul :marie :jean"></label></div>
+<p style="margin:10px 0 4px"><b>Turtle compact</b></p><pre id="l1"></pre>
+<p style="margin:0 0 4px"><b>Triplets réels (chaîne de nœuds blancs)</b></p><div id="l2"></div></div>
+<div class="tip">Une collection peut contenir des collections (<code>:artistes rdf:_4 :peintres</code>). Une liste, elle, est une chaîne : l’ordre vient de la structure <code>first/rest</code>.</div>
+</section>
+
+<section id="s4">
+<h2>RDFS : schémas et classes</h2>
+<p>RDFS ajoute au RDF un <b>modèle de connaissances</b> : classes, hiérarchies, contraintes sur les propriétés.</p>
+<dl>
+<dt><code>rdfs:Class</code></dt><dd>une classe est une instance de <code>rdfs:Class</code> ; ses instances se déclarent avec <code>rdf:type</code></dd>
+<dt><code>rdfs:subClassOf</code></dt><dd>sous-classe : <code>mlbda:Roi rdfs:subClassOf mlbda:Homme</code></dd>
+<dt><code>rdfs:domain</code></dt><dd>classe(s) des <b>sujets</b> d’une propriété</dd>
+<dt><code>rdfs:range</code></dt><dd>classe(s) des <b>valeurs</b> (objets) d’une propriété</dd>
+<dt><code>rdfs:subPropertyOf</code></dt><dd>hiérarchie de propriétés : <code>:fils rdfs:subPropertyOf :enfant</code></dd>
+</dl>
+<div class="tip"><b>Piège classique :</b> domain/range ne <i>vérifient</i> rien, ils <i>déduisent</i>. Si <code>:nom</code> a pour domaine <code>:Personne</code> et <code>:Ville</code>, alors <code>:paris :nom "Paris"</code> fait de Paris une Personne <i>et</i> une Ville.</div>
+<h3>Les primitives RDF</h3>
+<p><b>Classes (8) :</b> <code>rdfs:Resource, rdf:Statement, rdf:Property, rdf:Bag, rdf:Seq, rdf:Alt, rdf:List, rdf:XMLLiteral</code><br><b>Propriétés (7) :</b> <code>rdf:first, rdf:rest, rdf:predicate, rdf:subject, rdf:object, rdf:type, rdf:value</code><br><b>Instance (1) :</b> <code>rdf:nil</code></p>
+<p>Vocabulaires courants : FOAF, Dublin Core (<code>dc:</code>), XML Schema (<code>xsd:</code>). Jeux de données : DBpedia, WordNet, data.gouv.fr, DBLP, LinkedGeoData.</p>
+</section>
+
+<section id="s5">
+<h2>Inférence RDFS</h2>
+<p>Choisis un scénario, active ou désactive les règles du schéma, et regarde les triplets déduits apparaître (en jaune).</p>
+<div class="box">
+<div class="row"><label>Scénario<select id="sc"><option value="0">:tom :fils :pierre</option><option value="1">:nom avec deux domaines</option></select></label></div>
+<h3 style="margin-top:14px">Schéma (cases cochables)</h3><div id="rules"></div>
+<h3>Données de départ</h3><div id="data"></div>
+<h3>Triplets déduits</h3><div id="inf"></div>
+</div>
+<div class="box"><b>Les 4 règles à connaître</b>
+<ul><li><b>sous-propriété</b> : (s p o) et p ⊑ q ⇒ (s q o)</li><li><b>domaine</b> : (s p o) et domain(p)=C ⇒ (s type C)</li><li><b>range</b> : (s p o) et range(p)=C ⇒ (o type C)</li><li><b>sous-classe</b> : (x type C) et C ⊑ D ⇒ (x type D)</li></ul>
+Le raisonnement RDFS se limite à ces mécanismes : types de propriétés, <code>subClassOf</code> et <code>subPropertyOf</code>.</div>
+</section>
+
+<section id="s6">
+<h2>Quiz</h2>
+<div class="box" id="qz"></div>
+</section>
+
+<section id="s7">
+<h2>Glossaire</h2>
+<input type="text" id="gq" placeholder="Filtrer (ex. blanc, range, Turtle…)" aria-label="Filtrer le glossaire" style="width:100%;max-width:420px">
+<dl id="gl"></dl>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const names=["Pourquoi RDF","Triplets","Turtle","Collections","RDFS","Inférence","Quiz","Glossaire"];
+const tabs=$("tabs");
+names.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("role","tab");b.onclick=()=>show(i);tabs.appendChild(b)});
+function show(i){names.forEach((_,k)=>{$("s"+k).classList.toggle("on",k===i);tabs.children[k].setAttribute("aria-selected",k===i)});window.scrollTo(0,0)}
+show(0);
+
+/* triplet validity */
+const nm={U:"URI",B:"nœud blanc",L:"littéral"};
+function tcheck(){
+ const s=$("ts").value,p=$("tp").value,o=$("to").value,bad=[];
+ if(s==="L")bad.push("le sujet ne peut pas être un littéral (sujet ∈ U ∪ B)");
+ if(p!=="U")bad.push("le prédicat doit être une URI (prédicat ∈ U), pas un "+nm[p]);
+ const v=$("tv");
+ if(bad.length){v.className="verdict ko";v.textContent="Invalide : "+bad.join(" ; ")+"."}
+ else{v.className="verdict ok";v.textContent="Valide : ("+nm[s]+", URI, "+nm[o]+") ∈ (U ∪ B) × U × (U ∪ L ∪ B)."}
+}
+["ts","tp","to"].forEach(i=>$(i).onchange=tcheck);tcheck();
+
+/* turtle */
+const T=[
+["s p o .","Un triplet simple.",["(s, p, o)"]],
+["s p1 o1 ; p2 o2 .","Point-virgule : on factorise le sujet.",["(s, p1, o1)","(s, p2, o2)"]],
+["s p o1 , o2 .","Virgule : on factorise le sujet et la propriété.",["(s, p, o1)","(s, p, o2)"]],
+[":article :auteurs (:paul :marie) .","Parenthèses : liste RDF.",[":article :auteurs _:b1",":b1 rdf:first :paul",":b1 rdf:rest _:b2",":b2 rdf:first :marie",":b2 rdf:rest rdf:nil"]],
+["[]","Crochets vides : un nœud blanc.",["_:a (nœud blanc sans propriété)"]],
+[":luc :vehicule [ a :Voiture ; :marque \"Peugeot\" ] .","Crochets avec propriétés : nœud blanc décrit sur place.",[":luc :vehicule _:x",":_x rdf:type :Voiture".replace(":_x","_:x"),"_:x :marque \"Peugeot\""]],
+["<http://…/picasso132> a ex:Person .","« a » est un raccourci pour rdf:type.",["(picasso132, rdf:type, ex:Person)"]]];
+$("tur").innerHTML=T.map((t,i)=>`<button class="opt mono" data-i="${i}">${esc(t[0])}</button><div class="tr" id="tt${i}" style="display:none;flex-direction:column;align-items:flex-start"><small>${esc(t[1])}</small>${t[2].map(x=>"<span>⇒ "+esc(x)+"</span>").join("")}</div>`).join("");
+$("tur").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=$("tt"+b.dataset.i);d.style.display=d.style.display==="none"?"flex":"none"};
+
+/* lists */
+function lst(){
+ const el=$("li").value.trim().split(/\s+/).filter(Boolean);
+ $("l1").textContent=":article :auteurs ("+el.join(" ")+") .";
+ let h="";
+ el.forEach((e,i)=>{const b="_:b"+(i+1),nx=i<el.length-1?"_:b"+(i+2):"rdf:nil";
+  h+=`<div class="tr"><span class="t">${i?b:":article :auteurs "+b}</span></div><div class="tr">${b} rdf:first ${esc(e)} .</div><div class="tr">${b} rdf:rest ${nx} .</div>`});
+ $("l2").innerHTML=el.length?h:"<small>Liste vide : rdf:nil</small>";
+}
+$("li").oninput=lst;lst();
+
+/* inference */
+const SC=[
+{rules:[["sub","Homme","Personne"],["dom","enfant","Personne"],["sp","fils","enfant"],["rng","fils","Homme"]],data:[[":tom",":fils",":pierre"]]},
+{rules:[["dom","nom","Personne"],["dom","nom","Ville"]],data:[[":tom",":nom",'"Tom"'],[":paris",":nom",'"Paris"']]}];
+const RT={sub:["subClassOf","sous-classe"],dom:["domain","domaine"],rng:["range","range"],sp:["subPropertyOf","sous-propriété"]};
+let on=[];
+function infer(){
+ const s=SC[$("sc").value],act=s.rules.filter((_,i)=>on[i]);
+ const T=s.data.map(x=>x.join("\u0001")),set=new Set(T),out=[];
+ const add=(a,b,c,why)=>{const k=[a,b,c].join("\u0001");if(!set.has(k)){set.add(k);out.push([a,b,c,why])}};
+ let n;do{n=set.size;
+  [...set].map(k=>k.split("\u0001")).forEach(([a,p,o])=>{
+   act.forEach(([t,x,y])=>{
+    if(t==="sp"&&p===":"+x)add(a,":"+y,o,":"+x+" sous-propriété de :"+y);
+    if(t==="dom"&&p===":"+x)add(a,"rdf:type",":"+y,":"+y+" domaine de :"+x);
+    if(t==="rng"&&p===":"+x&&o[0]!=='"')add(o,"rdf:type",":"+y,":"+y+" range de :"+x);
+    if(t==="sub"&&p==="rdf:type"&&o===":"+x)add(a,"rdf:type",":"+y,":"+x+" sous-classe de :"+y);
+   })});
+ }while(set.size!==n);
+ const row=(t,c,w)=>`<div class="tr ${c||""}">${esc(t.slice(0,3).join(" "))} .${w?` <small>// ${esc(w)}</small>`:""}</div>`;
+ $("data").innerHTML=s.data.map(d=>row(d)).join("");
+ $("inf").innerHTML=out.length?out.map(o=>row(o,"new",o[3])).join(""):"<small>Aucun triplet déduit avec ces règles.</small>";
+}
+function rules(){
+ const s=SC[$("sc").value];on=s.rules.map(()=>true);
+ $("rules").innerHTML=s.rules.map((r,i)=>`<label class="sw"><input type="checkbox" checked data-i="${i}"><code>:${r[1]} rdfs:${RT[r[0]][0]} :${r[2]} .</code></label>`).join("");
+ infer();
+}
+$("rules").onchange=e=>{on[e.target.dataset.i]=e.target.checked;infer()};
+$("sc").onchange=rules;rules();
+
+/* quiz */
+const Q=[
+["Quel triplet est INVALIDE ?",["(URI, URI, littéral)","(nœud blanc, URI, URI)","(URI, littéral, URI)","(URI, URI, nœud blanc)"],2,"Le prédicat doit être une URI : p ∈ U."],
+["Un nœud blanc représente…",["une URI mal formée","une ressource qui existe mais n’est pas identifiée par une URI","un littéral typé","une classe RDFS"],1,"C’est une variable quantifiée existentiellement."],
+["Avec :enfant rdfs:domain :Personne et :tom :enfant :pierre, on déduit…",[":pierre rdf:type :Personne","(:tom rdf:type :Personne)","rien : domain n’est qu’une contrainte","(:tom :fils :pierre)"],1,"Le domaine porte sur le sujet de la propriété. C’est une déduction, pas une vérification."],
+["Que signifie « a » en Turtle ?",["rdfs:Class","rdf:type","rdfs:subClassOf","rdf:first"],1,"« a » est un raccourci pour rdf:type."],
+["Quelle collection est ordonnée ?",["rdf:Bag","rdf:Alt","rdf:Seq","aucune"],2,"Seq = séquence ordonnée, Bag = multi-ensemble, Alt = alternatives."],
+["Dans une liste RDF, que vaut rdf:rest du dernier élément ?",["rdf:first","rdf:nil","un nœud blanc","un littéral vide"],1,"rdf:nil désigne la liste vide et termine la chaîne."],
+[":nom a pour domaine :Personne et :Ville. Que déduit-on de :paris :nom \"Paris\" ?",["Paris est une Ville seulement","Paris est une Personne seulement","Paris est une Personne ET une Ville","Le graphe est incohérent"],2,"Plusieurs domaines : toutes les classes sont déduites, RDFS ne vérifie pas la cohérence."],
+["Que permet de raisonner RDFS ?",["Des règles logiques arbitraires","Types de propriétés, subClassOf et subPropertyOf","Uniquement la validation de schéma","Les contraintes de cardinalité"],1,"L’intégration et le raisonnement RDFS sont limités à ces mécanismes."]];
+let qi=0,sc=0;
+function qr(){
+ const z=$("qz");
+ if(qi>=Q.length){z.innerHTML=`<h3 style="margin-top:0">Score : ${sc} / ${Q.length}</h3><button class="btn" id="rs">Recommencer</button>`;$("rs").onclick=()=>{qi=0;sc=0;qr()};return}
+ const q=Q[qi];
+ z.innerHTML=`<small>Question ${qi+1} / ${Q.length}</small><p><b>${esc(q[0])}</b></p>`+q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")+`<div id="fb" class="verdict"></div>`;
+ z.onclick=e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const i=+b.dataset.i;
+  z.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add("good")});
+  if(i===q[2])sc++;else b.classList.add("bad");
+  $("fb").innerHTML=(i===q[2]?'<span class="ok">Juste.</span> ':'<span class="ko">Pas tout à fait.</span> ')+esc(q[3])+'<br><button class="btn" id="nx" style="margin-top:10px">Suivant</button>';
+  $("nx").onclick=()=>{qi++;qr()}};
+}
+qr();
+
+/* glossary */
+const G=[["Triplet RDF","(s, p, o) ∈ (U ∪ B) × U × (U ∪ L ∪ B). Brique de base d’un graphe RDF."],["Dataset / graphe RDF","Ensemble de triplets ; graphe orienté dont les arcs sont étiquetés par les prédicats."],["URI","Identifiant universel d’une ressource. Ensemble noté U."],["Littéral","Valeur (chaîne, nombre…), éventuellement avec langue @fr ou type ^^xsd:… Ensemble noté L."],["Nœud blanc","Ressource anonyme notée _:x ou [ ]. Peut être sujet ou objet. Ensemble noté B."],["Espace de noms","Préfixe associé à une URI (@prefix). asws:r1 devient l’URI complète."],["rdf:type","Associe une ressource à sa classe. En Turtle : a."],["rdf:Property","Type des URI qui servent de propriétés."],["rdf:Statement","Type d’une déclaration (triplet réifié)."],["rdf:Bag / Seq / Alt","Collections : multi-ensemble / séquence ordonnée / alternatives. Éléments : rdf:_1, rdf:_2…"],["rdf:List","Liste chaînée avec rdf:first, rdf:rest et rdf:nil."],["RDFS","RDF Schema : vocabulaire pour définir classes et propriétés (modèle de connaissances)."],["rdfs:Class","Classe dont les instances se déclarent avec rdf:type."],["rdfs:subClassOf","Spécialisation de classes."],["rdfs:subPropertyOf","Spécialisation de propriétés."],["rdfs:domain","Classe des sujets d’une propriété (sert à déduire des types)."],["rdfs:range","Classe des valeurs d’une propriété (sert à déduire des types)."],["Turtle","Syntaxe textuelle compacte : ; , ( ) [ ] et a."],["RDF/XML","Syntaxe XML : rdf:RDF, rdf:Description, rdf:about, rdf:resource."],["Linked Open Data","Données ouvertes liées : URI + RDF, licence libre, format non propriétaire, liens vers d’autres données."],["SPARQL","Langage d’interrogation de données RDF (et de schémas RDFS)."]];
+function gl(){const f=$("gq").value.toLowerCase();$("gl").innerHTML=G.filter(g=>(g[0]+g[1]).toLowerCase().includes(f)).map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join("")||"<p>Aucun résultat.</p>"}
+$("gq").oninput=gl;gl();
+</script>
+</body>
+</html>

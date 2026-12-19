@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Reconnaissance de formes : ACP, LDA, SVM</title>
+<meta name="claude:search" content="Cours interactif en français sur l’introduction à la reconnaissance de formes : visualisation de données Iris, ACP, eigenfaces, LDA, SVM et validation croisée. Contient un simulateur de projection et des quiz corrigés pour apprendre activement.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1d2b2f;--mut:#5c6b70;--ac:#d9730d;--hd:#22343a;--ok:#2b8a3e;--ko:#c92a2a;--bd:#dde3e4;--code:#eef2f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191b;--card:#1d2528;--tx:#e6ecee;--mut:#9fb0b5;--ac:#f0912f;--hd:#0e1517;--ok:#51cf66;--ko:#ff6b6b;--bd:#32403f;--code:#263135}}
+:root[data-theme="dark"]{--bg:#14191b;--card:#1d2528;--tx:#e6ecee;--mut:#9fb0b5;--ac:#f0912f;--hd:#0e1517;--ok:#51cf66;--ko:#ff6b6b;--bd:#32403f;--code:#263135}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--hd);color:#fff;padding:18px 16px 10px;border-bottom:3px solid var(--ac)}
+header h1{margin:0;font-size:1.25rem}header p{margin:2px 0 8px;opacity:.8;font-size:.85rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+nav button{flex:none;border:1px solid #ffffff55;background:transparent;color:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:.85rem}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:820px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+h2{margin:.2em 0 .6em}h3{margin:1.3em 0 .4em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin:12px 0}
+.key{border-left:4px solid var(--ac)}
+.eq{background:var(--code);border-radius:8px;padding:10px 12px;margin:8px 0;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;overflow-x:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--bd);padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}
+ol,ul{padding-left:1.2em}li{margin:.25em 0}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+canvas{width:100%;height:300px;background:var(--card);border:1px solid var(--bd);border-radius:10px;display:block}
+input[type=range]{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn{border:1px solid var(--ac);background:transparent;color:var(--ac);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem}
+.btn:hover{background:var(--ac);color:#fff}
+.bar{height:10px;background:var(--code);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.m{display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px;gap:8px;flex-wrap:wrap}
+.quiz h3{margin-top:0}
+.q{margin:14px 0;padding-bottom:10px;border-bottom:1px dashed var(--bd)}
+.q p{font-weight:600;margin:0 0 6px}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit;font-size:.93rem}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 15%,var(--card))}
+.ex{font-size:.88rem;color:var(--mut);margin-top:4px}
+.score{font-weight:700;color:var(--ac)}
+.nxt{display:flex;justify-content:space-between;margin:20px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Reconnaissance de formes : ACP, LDA, SVM</h1>
+<p>Cours 10 : lis, manipule, puis teste-toi · Score global : <span class="score" id="tot">0 / 0</span></p>
+<nav id="nav"></nav>
+</header>
+<main>
+
+<section id="s0">
+<h2>1. Introduction et visualisation</h2>
+<div class="card key"><b>Classification :</b> on cherche une frontière qui sépare des classes d’images (par exemple plages/bébés contre peintures) dans un espace de descripteurs. L’<b>ACP</b> sert à comprendre et réduire les données, la <b>LDA</b> et les <b>SVM</b> servent à classer.</div>
+<h3>Le jeu de données Iris (Fisher, 1936)</h3>
+<p>X est une matrice 150 × 4 : longueur et largeur des sépales, longueur et largeur des pétales. Y contient l’espèce : setosa, versicolor ou virginica (50 fleurs chacune).</p>
+<div class="wrap card"><table><tr><th>Moyenne</th><th>Sép. long.</th><th>Sép. larg.</th><th>Pét. long.</th><th>Pét. larg.</th></tr>
+<tr><td>setosa</td><td>5,006</td><td>3,428</td><td>1,462</td><td>0,246</td></tr>
+<tr><td>versicolor</td><td>5,936</td><td>2,770</td><td>4,260</td><td>1,326</td></tr>
+<tr><td>virginica</td><td>6,588</td><td>2,974</td><td>5,552</td><td>2,026</td></tr></table></div>
+<h3>Outils de visualisation</h3>
+<ul><li><b>Statistiques de base :</b> moyenne, écart-type, médiane. Les pétales distinguent très bien les espèces, la largeur des sépales beaucoup moins.</li>
+<li><b>Boîte à moustaches (boxplot) :</b> min, max, 1er quartile, médiane, 3e quartile, valeurs aberrantes.</li>
+<li><b>Analyse croisée :</b> corrélations, analyse de variance, matrice de nuages de points.</li>
+<li><b>ACP :</b> procédé fondamental pour réduire la taille des données.</li></ul>
+<div class="quiz card" id="q0"></div>
+<div class="nxt"><span></span><button class="btn" onclick="go(1)">Chapitre suivant : ACP →</button></div>
+</section>
+
+<section id="s1">
+<h2>2. Analyse en composantes principales (ACP)</h2>
+<div class="card key"><b>Idée :</b> décrire l’essentiel de la variabilité des données avec q &lt; d composantes. On obtient une réduction de données, une visualisation en 2D/3D (q = 2 ou 3) et une interprétation des liens linéaires entre variables.</div>
+<h3>Interprétation géométrique</h3>
+<p>Les composantes C₁, …, C_q sont des combinaisons linéaires des variables, <b>orthogonales</b> entre elles (⟨C_k, C_k′⟩ = 0), de <b>variance maximale</b> après projection, et triées par variance décroissante. Les coefficients sont a_ik = ⟨x_i, C_k⟩.</p>
+<h3>Pourquoi les vecteurs propres ?</h3>
+<p>Variance des données projetées sur un vecteur unitaire v (π = vvᵀ, vᵀv = 1) :</p>
+<div class="eq">σ²_v = vᵀ Σ v &nbsp; avec &nbsp; Σ = (1/(n−1)) Σᵢ (xᵢ−g)(xᵢ−g)ᵀ</div>
+<p>On maximise sous la contrainte vᵀv = 1 avec un multiplicateur de Lagrange :</p>
+<div class="eq">L(v, λ) = vᵀΣv + λ(1 − vᵀv) &nbsp;⇒&nbsp; ∂L/∂v = 0 &nbsp;⇒&nbsp; Σv = λv</div>
+<p>Donc v est un <b>vecteur propre</b> de Σ, et la variance projetée vaut σ²_v = vᵀλv = <b>λ</b>. Σ étant symétrique positive, λ ≥ 0. Les composantes principales sont les vecteurs propres de plus grandes valeurs propres.</p>
+<h3>Algorithme</h3>
+<ol><li>Centrer les données : x̃ᵢ = xᵢ − g</li><li>Calculer Σ = (n−1)⁻¹ X Xᵀ</li><li>Diagonaliser Σ et trier les valeurs propres par ordre décroissant</li><li>Garder les q premiers vecteurs propres C_k</li><li>Remplacer chaque xᵢ par le vecteur aᵢ de longueur q, avec a_ik = ⟨xᵢ, C_k⟩</li></ol>
+<h3>Choisir q</h3>
+<p>On vise une forte part d’information conservée, l’<b>inertie expliquée</b> :</p>
+<div class="eq">I = Σₖ₌₁^q V(C_k) / Σₖ₌₁^d V(C_k) &nbsp; (par ex. q tel que I ≥ 95 %)</div>
+<p>Si une variable est combinaison linéaire des autres, le nombre de composantes utiles passe sous d : c’est la <b>dimension intrinsèque</b> des données.</p>
+<details><summary>Calculette d’inertie</summary>
+<p>Entre des valeurs propres séparées par des virgules (triées ou non) :</p>
+<input id="ev" value="4.2, 0.24, 0.08, 0.02" style="width:100%;padding:6px;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px">
+<div id="evo" class="ex" style="font-size:.95rem;margin-top:8px"></div></details>
+<div class="quiz card" id="q1"></div>
+<div class="nxt"><button class="btn" onclick="go(0)">← Précédent</button><button class="btn" onclick="go(2)">Suivant : Eigenfaces →</button></div>
+</section>
+
+<section id="s2">
+<h2>3. Application : les eigenfaces</h2>
+<div class="card key"><b>Problème :</b> une image 100 × 100 est un vecteur de 10 000 dimensions, mais très peu de vecteurs de cet espace sont de vrais visages. On modélise donc un <b>sous-espace linéaire de faible dimension</b> avec l’ACP.</div>
+<h3>Scénarios de reconnaissance faciale</h3>
+<ul><li><b>Vérification :</b> la personne prétend avoir une identité, est-ce vrai ?</li><li><b>Identification en monde fermé :</b> attribuer le visage à une personne d’un ensemble connu.</li><li><b>Identification générale :</b> personne connue ou « inconnu ».</li></ul>
+<p>Idée naïve : plus proche voisin sur les pixels, k = argmin ‖y_k − x‖. Lent et coûteux, d’où l’ACP.</p>
+<h3>Méthode</h3>
+<ol><li>Calculer les composantes principales (« eigenfaces ») de XXᵀ avec X = (x₁−g, …, x_n−g)</li><li>Garder les q vecteurs propres de plus grandes valeurs propres</li><li>Représenter chaque visage par ses coefficients dans cette base, puis plus proche voisin sur ces coefficients</li></ol>
+<div class="card"><b>Astuce d’implémentation :</b> XXᵀ est d × d (énorme) alors que n ≪ d. On résout plutôt les vecteurs propres u de <b>XᵀX</b> (n × n). Alors v = Xu est vecteur propre de XXᵀ, à <b>normaliser</b> en longueur 1.</div>
+<h3>Détection par erreur de reconstruction</h3>
+<p>Si on reconstruit une image avec la base de visages : un <b>visage connu</b> est bien reconstruit, un <b>visage inconnu</b> l’est moyennement, une <b>image qui n’est pas un visage</b> (un avion) l’est très mal.</p>
+<div class="quiz card" id="q2"></div>
+<div class="nxt"><button class="btn" onclick="go(1)">← Précédent</button><button class="btn" onclick="go(3)">Suivant : LDA →</button></div>
+</section>
+
+<section id="s3">
+<h2>4. Analyse discriminante linéaire (LDA)</h2>
+<div class="card key"><b>Limite de l’ACP :</b> elle ignore les classes. La LDA cherche des axes qui rendent les observations d’une même classe <b>le plus proches possible</b> (variance intra minimale) et les classes <b>le plus éloignées possible</b> (variance inter maximale).</div>
+<h3>Essaie par toi-même</h3>
+<p>Deux classes (orange et bleu). Fais tourner l’axe de projection et observe les deux mesures. Compare l’axe de l’ACP et celui de la LDA.</p>
+<canvas id="cv" width="760" height="300"></canvas>
+<input type="range" id="ang" min="0" max="179" value="20">
+<div class="btns"><button class="btn" id="bp">Axe ACP</button><button class="btn" id="bl">Axe LDA</button></div>
+<div class="m"><span>Variance totale projetée : <b id="vt">–</b></span><span>Part inter-classes σ²(b)/σ² : <b id="rt">–</b></span></div>
+<div class="bar"><i id="rb" style="width:0"></i></div>
+<h3>Décomposition de la variance</h3>
+<p>Avec g_k le centre de la classe k et n_k son effectif :</p>
+<div class="eq">σ² = σ²(w) + σ²(b) &nbsp; avec &nbsp; σ²(w) = (1/n) Σₖ Σᵢ∈C_k ‖xᵢ−g_k‖² &nbsp; et &nbsp; σ²(b) = (1/n) Σₖ n_k ‖g_k−g‖²</div>
+<p>(intra = <i>within</i>, inter = <i>between</i>). Le terme croisé s’annule car Σᵢ∈C_k (xᵢ−g_k) = 0. Sur un axe v : σ²_v(w) = vᵀWv, σ²_v(b) = vᵀBv, σ²_v = vᵀΣv.</p>
+<h3>Optimisation</h3>
+<div class="eq">argmax_v (vᵀBv)/(vᵀΣv) &nbsp;⇒&nbsp; Bv = λΣv &nbsp;⇒&nbsp; Σ⁻¹B v = λ v</div>
+<p>La LDA projette sur les vecteurs propres de <b>Σ⁻¹B</b> de plus grandes valeurs propres, avec B = Σₖ (n_k/n)(g_k−g)(g_k−g)ᵀ.</p>
+<h3>Classifier un nouvel individu</h3>
+<p>On le projette dans l’espace des facteurs discriminants et on lui attribue la classe dont le centre est le plus proche (distance euclidienne). Les frontières sont des <b>hyperplans médians</b> entre les centres. Sur Iris, setosa est parfaitement séparée, versicolor et virginica se chevauchent légèrement.</p>
+<div class="quiz card" id="q3"></div>
+<div class="nxt"><button class="btn" onclick="go(2)">← Précédent</button><button class="btn" onclick="go(4)">Suivant : SVM et validation →</button></div>
+</section>
+
+<section id="s4">
+<h2>5. SVM, généralisation et validation</h2>
+<h3>Autres méthodes</h3>
+<p>La LDA reste rapide et simple pour des données séparables. Pour les cas difficiles : analyse discriminante quadratique, mélanges gaussiens, boosting, SVM, perceptron, réseaux de neurones (convolutifs…).</p>
+<h3>SVM (Cortes et Vapnik, 1995)</h3>
+<p>Un hyperplan séparateur qui <b>maximise la marge</b> entre les classes. Les points sur la marge sont les <b>vecteurs de support</b>.</p>
+<div class="eq">min ½‖w‖² &nbsp; sous &nbsp; ∀i, yᵢ(w·xᵢ + w₀) − 1 ≥ 0</div>
+<div class="eq">f(u) = sign( Σᵢ αᵢ yᵢ xᵢ·u + b )</div>
+<p>C’est une optimisation convexe sous contraintes, résolue par multiplicateurs de Lagrange. La largeur de la marge vaut 2/‖w‖.</p>
+<h3>Apprentissage supervisé</h3>
+<p>Données {(xᵢ, yᵢ)}, modèle f : ℝᵈ → Ω. Risque :</p>
+<div class="eq">R(f) = (1/n) Σᵢ L(f(xᵢ), yᵢ) + c·γ(f) &nbsp;(risque empirique + régularisation)</div>
+<h3>Erreur de généralisation</h3>
+<ul><li><b>Interdit :</b> entraîner et évaluer sur les mêmes données (biais, l’algorithme est spécialisé sur le jeu d’entraînement).</li><li><b>Sous-apprentissage :</b> trop peu de paramètres. <b>Sur-apprentissage :</b> trop de paramètres par rapport à la taille du jeu.</li><li><b>Séparation train/test :</b> l’erreur sur le test estime la généralisation.</li><li><b>Courbe en « bol » :</b> si l’erreur de validation remonte alors que l’erreur d’entraînement baisse, il y a sur-entraînement. Le meilleur modèle est au minimum de l’erreur de validation.</li><li><b>Validation croisée (K-fold) :</b> on découpe en K groupes, on entraîne sur K−1 et on teste sur le groupe restant, pour chaque k. L’erreur de généralisation est la moyenne des erreurs de test.</li></ul>
+<details><summary>Simulateur de K-fold</summary>
+<p>Données : 20 points, K = <b id="kv">5</b></p><input type="range" id="kk" min="2" max="10" value="5">
+<div id="kf" style="margin-top:8px;font-size:.85rem"></div></details>
+<div class="quiz card" id="q4"></div>
+<div class="nxt"><button class="btn" onclick="go(3)">← Précédent</button><button class="btn" onclick="go(0)">Revoir depuis le début</button></div>
+</section>
+</main>
+
+<script>
+const T=["Visualisation","ACP","Eigenfaces","LDA","SVM & validation"];
+const Q=[
+[{q:"Que montre un boxplot ?",o:["Seulement la moyenne et l’écart-type","Min, max, quartiles, médiane et valeurs aberrantes","La corrélation entre deux variables","Les vecteurs propres de Σ"],a:1,e:"Le boxplot résume la distribution par les quartiles, la médiane, les extrêmes et les outliers."},
+{q:"Dans Iris, quelles variables séparent le mieux les trois espèces d’après les moyennes ?",o:["La largeur des sépales","La longueur et la largeur des pétales","Aucune","Seulement la longueur des sépales"],a:1,e:"Les moyennes des pétales sont très différentes d’une espèce à l’autre (1,46 / 4,26 / 5,55 en longueur), alors que la largeur des sépales est proche pour versicolor et virginica."},
+{q:"Quelle taille a la matrice X des données Iris ?",o:["4 × 4","3 × 4","150 × 4","150 × 3"],a:2,e:"150 fleurs (3 × 50) décrites par 4 mesures."}],
+[{q:"Que cherche l’ACP pour la première composante ?",o:["L’axe de variance projetée minimale","L’axe de variance projetée maximale","L’axe séparant les classes","L’axe le plus corrélé aux étiquettes"],a:1,e:"L’ACP maximise la variance des données projetées, sans utiliser les classes."},
+{q:"Maximiser vᵀΣv sous vᵀv = 1 (Lagrange) conduit à :",o:["Σv = λv","Σv = 0","v = λΣ","Σ⁻¹v = 0"],a:0,e:"La condition ∂L/∂v = 0 donne Σv = λv : v est un vecteur propre de Σ."},
+{q:"Quelle est la variance des données projetées sur un vecteur propre v ?",o:["1","Sa valeur propre λ","‖Σ‖","n − 1"],a:1,e:"σ²_v = vᵀΣv = vᵀλv = λ, car vᵀv = 1."},
+{q:"Quelles propriétés ont les composantes principales ?",o:["Elles sont corrélées et de variance égale","Elles sont décorrélées (orthogonales) et de variances décroissantes","Elles sont identiques aux variables d’origine","Elles dépendent des classes"],a:1,e:"cov(C_k, C_k′) = 0 pour k ≠ k′ et V(C₁) ≥ V(C₂) ≥ …"},
+{q:"On a 4 valeurs propres 6, 3, 0,8 et 0,2. Avec q = 2, quelle inertie est conservée ?",o:["50 %","75 %","90 %","95 %"],a:2,e:"I = (6+3)/(6+3+0,8+0,2) = 9/10 = 90 %."}],
+[{q:"Pourquoi calculer les vecteurs propres de XᵀX plutôt que XXᵀ ?",o:["XᵀX est plus précise","XXᵀ est d × d (énorme) alors que XᵀX est n × n avec n ≪ d","XXᵀ n’est pas symétrique","Pour éviter de centrer les données"],a:1,e:"On résout le petit problème (n × n) puis on pose v = Xu, à normaliser en longueur 1."},
+{q:"Une image 100 × 100 en niveaux de gris est vue comme un vecteur de dimension :",o:["100","200","10 000","1 000 000"],a:2,e:"100 × 100 = 10 000 pixels, donc 10 000 dimensions."},
+{q:"Comment les eigenfaces peuvent-elles détecter « ce n’est pas un visage » ?",o:["L’image se reconstruit très mal dans la base de visages","L’image est plus lumineuse","La moyenne g est nulle","Le nombre de pixels diffère"],a:0,e:"Un avion est mal reconstruit par une base entraînée sur des visages : l’erreur de reconstruction est grande."},
+{q:"Quel scénario consiste à décider si un visage est connu ou « inconnu » ?",o:["Vérification","Identification en monde fermé","Identification générale","Détection"],a:2,e:"En identification générale, on assigne à une personne connue ou à « inconnu »."}],
+[{q:"Que fait la LDA que l’ACP ne fait pas ?",o:["Elle réduit la dimension","Elle utilise les classes des individus","Elle centre les données","Elle diagonalise une matrice"],a:1,e:"La LDA est une ACP « supervisée » : elle tient compte des classes."},
+{q:"Sur l’axe LDA, on veut :",o:["Variance intra minimale et variance inter maximale","Variance intra maximale et variance inter minimale","Variance totale maximale","Variance totale minimale"],a:0,e:"Classes compactes (intra faible) et centres éloignés (inter grande)."},
+{q:"Quelle décomposition est valide ?",o:["σ² = σ²(w) − σ²(b)","σ² = σ²(w) + σ²(b)","σ² = σ²(w) × σ²(b)","σ² = σ²(b) / σ²(w)"],a:1,e:"Variance totale = intra + inter (le terme croisé s’annule)."},
+{q:"La LDA projette sur les vecteurs propres de :",o:["Σ","B","Σ⁻¹B","B⁻¹ + Σ"],a:2,e:"Maximiser vᵀBv / vᵀΣv donne Σ⁻¹Bv = λv."},
+{q:"Comment la LDA classe-t-elle un nouvel individu ?",o:["Par vote des k plus proches voisins","Par la classe dont le centre est le plus proche dans l’espace des facteurs","Par la marge maximale","Par validation croisée"],a:1,e:"Frontières = hyperplans médians entre les centres de classes."},
+{q:"Dans le simulateur, l’axe ACP est-il toujours le meilleur pour séparer les classes ?",o:["Oui","Non : il maximise la variance, pas la séparation","Seulement en 2D","Seulement avec 3 classes"],a:1,e:"Quand la variance dominante est intra-classe, l’ACP choisit un axe où les classes se mélangent. Essaie le bouton « Axe LDA »."}],
+[{q:"Que maximise un SVM ?",o:["La variance projetée","La marge entre les classes","Le nombre de paramètres","La vraisemblance"],a:1,e:"Hyperplan à marge maximale, ce qui revient à minimiser ½‖w‖²."},
+{q:"Que sont les vecteurs de support ?",o:["Les points les plus éloignés","Les points situés sur la marge","Les centres de classes","Les valeurs propres"],a:1,e:"Ce sont les échantillons sur la marge, qui déterminent l’hyperplan."},
+{q:"Pourquoi ne faut-il pas évaluer un modèle sur ses données d’entraînement ?",o:["C’est trop lent","L’erreur est biaisée : l’algorithme s’est spécialisé sur ces données","Les données sont perdues","Ça change les classes"],a:1,e:"On sous-estimerait l’erreur de généralisation."},
+{q:"L’erreur d’entraînement baisse mais l’erreur de validation remonte. C’est :",o:["Du sous-apprentissage","Du sur-apprentissage","Un modèle optimal","Une erreur de normalisation"],a:1,e:"Il faut s’arrêter au minimum de l’erreur de validation."},
+{q:"En validation croisée à K groupes, l’erreur de généralisation est :",o:["L’erreur du dernier groupe","La moyenne des K erreurs de test","Le maximum des erreurs","L’erreur d’entraînement"],a:1,e:"On entraîne sur K−1 groupes, on teste sur le restant, puis on moyenne."}]];
+let sc=Q.map(()=>({r:0,n:0}));
+function upd(){const r=sc.reduce((a,s)=>a+s.r,0),n=sc.reduce((a,s)=>a+s.n,0);document.getElementById("tot").textContent=r+" / "+n}
+Q.forEach((qs,si)=>{const box=document.getElementById("q"+si);
+ box.innerHTML='<h3>Quiz : '+T[si]+' <span class="score" id="sc'+si+'"></span></h3>';
+ qs.forEach((it,qi)=>{const d=document.createElement("div");d.className="q";
+  d.innerHTML="<p>"+(qi+1)+". "+it.q+"</p>";
+  it.o.forEach((t,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;
+   b.onclick=()=>{[...d.querySelectorAll(".opt")].forEach((x,k)=>{x.disabled=true;if(k===it.a)x.classList.add("ok")});
+    sc[si].n++;if(oi===it.a)sc[si].r++;else b.classList.add("ko");
+    const ex=document.createElement("div");ex.className="ex";ex.textContent=(oi===it.a?"Correct. ":"Pas tout à fait. ")+it.e;d.appendChild(ex);
+    document.getElementById("sc"+si).textContent="("+sc[si].r+"/"+qs.length+")";upd()};
+   d.appendChild(b)});box.appendChild(d)});
+ const r=document.createElement("button");r.className="btn";r.textContent="Recommencer ce quiz";r.onclick=()=>{sc[si]={r:0,n:0};upd();location.hash="";const p=box.parentNode;Q[si]&&rebuild(si)};box.appendChild(r)});
+function rebuild(si){location.reload()}
+const nav=document.getElementById("nav");
+T.forEach((t,i)=>{const b=document.createElement("button");b.textContent=(i+1)+". "+t;b.onclick=()=>go(i);nav.appendChild(b)});
+function go(i){document.querySelectorAll("section").forEach((s,k)=>s.classList.toggle("on",k===i));
+ [...nav.children].forEach((b,k)=>b.classList.toggle("on",k===i));window.scrollTo(0,0);if(i===3)draw()}
+go(0);
+// calculette inertie
+const ev=document.getElementById("ev"),evo=document.getElementById("evo");
+function calcEv(){const v=ev.value.split(",").map(Number).filter(x=>x>=0&&!isNaN(x)).sort((a,b)=>b-a);const s=v.reduce((a,b)=>a+b,0);let c=0,o="";
+ v.forEach((x,i)=>{c+=x;o+="q = "+(i+1)+" : inertie "+(s?(100*c/s).toFixed(1):0)+" %<br>"});evo.innerHTML=o}
+ev.oninput=calcEv;calcEv();
+// simulateur LDA/ACP
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(7),G=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.2832*R());
+const th0=0.5,dx=Math.cos(th0),dy=Math.sin(th0),px=-dy,py=dx,P=[];
+for(let c=0;c<2;c++)for(let i=0;i<30;i++){const u=G()*2.2,e=G()*.45,o=(c?1:-1)*1.1;P.push({x:u*dx+(e+o)*px,y:u*dy+(e+o)*py,c})}
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),ang=document.getElementById("ang");
+function stats(th){const vx=Math.cos(th),vy=Math.sin(th),t=P.map(p=>p.x*vx+p.y*vy),n=t.length,g=t.reduce((a,b)=>a+b,0)/n;
+ const vt=t.reduce((a,b)=>a+(b-g)**2,0)/n;let vb=0;[0,1].forEach(c=>{const s=P.map((p,i)=>p.c===c?t[i]:null).filter(x=>x!==null),m=s.reduce((a,b)=>a+b,0)/s.length;vb+=s.length*(m-g)**2/n});return{t,vt,vb}}
+function pcaAng(){const n=P.length;let a=0,b=0,c=0;P.forEach(p=>{a+=p.x*p.x;b+=p.x*p.y;c+=p.y*p.y});return .5*Math.atan2(2*b,a-c)}
+function ldaAng(){const m=[0,1].map(k=>{const s=P.filter(p=>p.c===k);return{x:s.reduce((a,p)=>a+p.x,0)/s.length,y:s.reduce((a,p)=>a+p.y,0)/s.length}});
+ let a=0,b=0,c=0;P.forEach(p=>{const q=m[p.c],X=p.x-q.x,Y=p.y-q.y;a+=X*X;b+=X*Y;c+=Y*Y});const dt=a*c-b*b,wx=(c*(m[1].x-m[0].x)-b*(m[1].y-m[0].y))/dt,wy=(-b*(m[1].x-m[0].x)+a*(m[0+1].y-m[0].y))/dt;return Math.atan2(wy,wx)}
+function draw(){const w=cv.clientWidth||760,h=300;cv.width=w;cv.height=h;const th=ang.value*Math.PI/180,s=Math.min(w,h*1.6)/12,cx=w/2,cy=h/2,col=getComputedStyle(cv).color;
+ ctx.clearRect(0,0,w,h);const st=stats(th),vx=Math.cos(th),vy=Math.sin(th);
+ ctx.strokeStyle="#888";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-vx*w,cy+vy*w);ctx.lineTo(cx+vx*w,cy-vy*w);ctx.stroke();
+ P.forEach((p,i)=>{const X=cx+p.x*s,Y=cy-p.y*s,k=["#e8590c","#1c7ed6"][p.c],tt=st.t[i];
+  ctx.strokeStyle=k+"55";ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(cx+tt*vx*s,cy-tt*vy*s);ctx.stroke();
+  ctx.fillStyle=k;ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+tt*vx*s,cy-tt*vy*s,3,0,7);ctx.fillStyle=k;ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=1});
+ document.getElementById("vt").textContent=st.vt.toFixed(2);const r=st.vb/st.vt;document.getElementById("rt").textContent=(100*r).toFixed(0)+" %";document.getElementById("rb").style.width=100*r+"%"}
+ang.oninput=draw;
+const toDeg=a=>(((a*180/Math.PI)%180)+180)%180;
+document.getElementById("bp").onclick=()=>{ang.value=Math.round(toDeg(pcaAng()));draw()};
+document.getElementById("bl").onclick=()=>{ang.value=Math.round(toDeg(ldaAng()));draw()};
+addEventListener("resize",draw);
+// K-fold
+const kk=document.getElementById("kk"),kf=document.getElementById("kf");
+function kfold(){const K=+kk.value;document.getElementById("kv").textContent=K;let h="";
+ for(let k=0;k<K;k++){h+='<div style="display:flex;gap:2px;margin:3px 0">';for(let i=0;i<20;i++){const t=Math.floor(i*K/20)===k;h+='<i style="flex:1;height:14px;border-radius:3px;background:'+(t?"#d9730d":"#3b9aa5")+'"></i>'}h+="</div>"}
+ kf.innerHTML=h+'<span style="color:var(--mut)">Orange : test · Vert : entraînement</span>'}
+kk.oninput=kfold;kfold();
+</script>
+</body>
+</html>

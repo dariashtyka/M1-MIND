@@ -1,0 +1,10 @@
+Exercice 1 question 2(d)
+ma reponse:
+    - les deux piques sont présentes
+    - le spectre continue a plutot une pique tandis que le spectre échantilloné en a 2. L'origine de cette différence est dans la fonction qui fait que le signal échantilloné est délimité entre -1/T et 1/T en effectuant une convolution et dans le spectre continue c'était une multiplication avec temps comme résultat T. Pour la valeur Ts, le plus on diminue Ts (<=>car on augmente fmax), le plus l'image est proche à celui d'origine. Concernant les piques de FFT, elles se rapprochent en diminuant Ts puisque fs devient de plus en plus proche de fmax. Donc les piques commencent à se chevaucher.
+    - Il y'a d'autres lobes à part les piques puisque le signal soit fenêtré par deux fonctions $Rect$. Lors de la transformé de Fourier, ces deux fonctions se transforme en $sinc$, créant ainsi ces lobes.
+    - On augmente le facteur de T0 jusqu'à 100 on fait fusionner les 2 piques.
+correction: 
+    - bien
+    - en faite ce n'est pas une formule (n'importe quoi) mais le faite que dans l'image continue les frequences sont plus basses (= les transition sont plus lisses) et donc les piques sont plus proches. dans l'image échantilloné on a les frequences plus hautes donc les piques sont plus eloignés
+    autre correction: plus on diminue Ts plus on augmente FS et pas FMAX (donc on rajoute plus de points d'échantillonage, on fait le impulse train plus dense)

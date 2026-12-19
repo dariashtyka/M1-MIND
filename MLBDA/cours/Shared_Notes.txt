@@ -1,0 +1,249 @@
+"​Notes de la séance XPATH
+
+
+Requete 1)
+/base/restaurant/menu[@prix<50]
+ou
+//menu[@prix<50] car tous les menus du doc xml sont des fils de restaurant
+
+ou
+
+//restaurant/menu[@prix<50] 
+
+ou
+
+//menu[   ./@prix<50  ] 
+
+2) 
+
+//menu ... on a navigué trop vite vers les menus. Il faudrait filter les restau AVANT d'ateindre les menus.
+//restaurant[@etoile=2 or @etoile=3]
+ensuite on continue la navigation vers les menus
+
+//restaurant[@etoile=2 or @etoile=3]/menu
+
+
+3) //ville[@departement=69]/@nom
+
+4) //restaurant[@ville='Lyon']/@nom
+
+5)  requête importante !  il faudrait "combiner" les requêtes 3 et 4.....
+
+//restaurant[@ville =//ville[@departement=75]/@nom]/@nom
+
+La comparaison @ville =//ville[@departement=75 compare la valeur de l'attribut ville (à gauche du =) avec un ensemble de valeurs de villes ( à doirte du égal) .   La condition est vrai ssi il existe un valeur v de l'ensemble de droite qui est ) à la valeur de gauche.
+
+
+6)  
+Solution 1 proposée est elle correcte ?  NON
+//plusBeauMonument[@ville =//restaurant[@etoile=3]/ville/@nom]@nom  
+
+Erreur dans //plusBeauMonument[@ville : l'element plusBeauMonument n'a pas d'attribut ville.
+En revanche, son parent ville possède un attribut nom.
+On pourrait donc remonter dans le parent avec .. pour aller chercher l'attribut nom
+//plusBeauMonument[../@nom = 
+
+Erreur dans //restaurant[@etoile=3]/ville/@nom  car l'élement restaurant ne contient pas d'element ville. En revanche, il possède un attribut ville.
+on peut écrire //restaurant[@etoile=3]/@ville
+
+Solution 1 CORRECTE
+//plusBeauMonument[../@ville =//restaurant[@etoile=3]/@ville]
+
+
+
+Solution 2 correcte ? NON 
+//ville[//restaurant [@etoile=3]/@ville]/plusBeauMonument
+
+ERREUR dans le premier crochet [//restaurant [@etoile=3]/@ville]
+
+L'expression //restaurant [@etoile=3]/@ville est l'ensemble des villes de restaut 3 etoiles, 
+: ce n'est pas une expression booleeenne!!
+Rmq, XPATH considère comme TRUE une liste non vide (comme si on avait un "exists" implicite) donc ce n'est pas faux syntaxiquement mais ici ce n'est PAS ce qu'on veut.
+
+IL faut compléter le premier crochet avec une comparaison = :
+    
+Solution 2 correcte : 
+    //ville[@nom = //restaurant [@etoile=3]/@ville]/plusBeauMonument
+    
+    
+7) 
+
+Proposition 1 ? ERREUR
+//ville[@nom = //restaurant[count(/menu)>=4]/@ville]
+erreur dans count(/menu),  il faut dire que menu est un SOUS element de restaurant
+en utilisant ./ ou en écrivant menu directement sans le /
+solutions CORRECTES:
+//ville[@nom = //restaurant[count(menu)>=4]/@ville]
+ou    
+//ville[@nom = //restaurant[count(./menu)>=4]/@ville]
+
+
+Autre solution correcte
+//ville[@nom=//restaurant[count(menu)>3]/@ville]
+
+
+Proposition avec une ERREUR 
+//restaurant[count(menu) >= 4]/@ville
+Cela retourne un ensemble d'attributs ville or on veut un ensemble d'éléments ville.
+On doit commencer à naviguer vers les villes (les elemetns qu'on veut obtenir à la fin)
+Remarque mineure: il y a aussi un efocntion id() pour atteindre des elements non pas par navigation mais par valeur d'attribut ID.
+
+8) z
+
+Proposition 1 : ERREUR
+//restaurant[@etoile = 3 and fermeture = 'dimanche']
+NON car la chaine de caractères contenue dans l'elements <fermeture> n'est pas "dimanche" mais contient la sous chaine "dimanche"
+remplacer  fermeture = 'dimanche' par contains(fermeture, "dimanche")
+Rappel contains(A,B) est True ssi la chaine A contient la chaine B.
+
+Solution 1 correcte
+//restaurant[@etoile = 3 and contains(fermeture, "dimanche")]
+
+autre Solution correcte
+//restaurant[@etoile=3][contains(fermeture,"dimanche")]
+
+
+Proposition 3 : ERREUR
+//fermeture[@fid="dimanche"]/../[@etoile=3]
+Solution correcte
+(//fermeture[ contains(. , "dimanche") ]/..)[@etoile=3]
+On utilise des parenthèses pour filtrer avec un [] une expression qui se termine par ..
+
+
+9)
+
+Proposition 1 avec ERREUR
+//restaurant [contains (menu/@nom, @ville)]
+l'expression contains (menu/@nom, @ville) compare 2 chaines. Ici, la premiere chaine est 
+menu/@nom : c'est l'ensemble des noms de menus donc qui concertir cela en chaine ca sera la concatenation de tous les noms de menu du restau. Ce n'est pas ce qu'on veut.
+
+Proposition 2  ERREUR
+//restaurant [contains (menu, //ville/@nom)]
+ dans contains (menu, //ville/@nom) , menu est converti en une chaine VIDE car menu est EMPTY et ne contient aucune chaine (il ne contient que des attributs)
+
+Solution CORRECTE
+//menu[contains(@nom, ../@ville)]/..
+
+Autre proposition
+//restaurant [ menu[contains(@nom, ../@ville)] ]
+Correct car dans le 1er crochet, l'epression menu[contains(@nom, ../@ville)] est un ensemble de menu et sera VRAIE ssi cet ensemble n'est pas vide.
+
+
+10 a et b : pour mieux comprendre les axes vus en cours
+
+a) 
+//restaurant/menu[position() = 2]
+autre solution
+//restaurant/menu[2]
+autre solution
+//menu[2]
+autre solution en écrivant le // de manière explicite
+/descendant-or-self::node()/child::menu[2]
+
+b   (//menu)[5]  correcte car du fait des parenthèses, le [5] s'aplpique sur un seul ensemble de tous les menus.
+
+autre solution avec les axes :
+    /descendant::menu[5]
+    
+
+11
+//restaurant [@ville = (//ville)[3]/@nom]/@etoile
+autre solution :
+//restaurant [@ville = /descendant::ville[3]/@nom]/@etoile
+autre solution :
+//restaurant [@ville = /base/ville[3]/@nom]/@etoile
+
+
+12
+a) 
+correct :
+//menu[@prix<150][2] car la condition [2] s'applique sur le résultat du 1er [] c à d sur les menus à moins de 150€
+
+
+b)
+corrects
+ //menu[2][@prix<150]
+//menu[position()=2 and @prix<150]
+//menu[@prix<150 and position() = 2 ]   car A and B est equivalent à B and A
+
+
+
+13)
+On aborde des requetes avec NEGATION (notion qui sera évaluée à l'examen)
+
+//restaurant[not(contains(fermeture, 'lundi'))]
+
+
+14)
+On peut commener par faire une requete "opposée" : les villes avec un restau 3 etoile
+//ville[  @nom = //restaurant[@etoile = 3]/@ville]
+Puis on prend l'opposé en appliquant la négation : NOT()
+//ville[not(@nom=//restaurant[etoile=3]/@ville)]
+
+ERREUR !!!!!!
+//ville[  @nom = //restaurant[ not(@etoile= 3) ]/@ville]
+Les villes qui ont au moins un restau qui n'est pas 3 etoiles.
+
+
+15) 
+a) 
+//ville[not(plusBeauMonument)]    correcte car plusBeauMonument vaut VRAI s'il n'est pas vide et not(plusBeauMonument) vaut VRAI si plusBeauMonument est vide.
+
+//ville[count(plusBeauMonument)=0]
+
+b)   reutiliser la a)
+//restaurant[@ville=//ville[not(plusBeauMonument)]/@nom]
+
+
+16)  Restau dont TOUS les menus doivent avoir un prix inférieur à tout menu des 4 saisons.
+La requete opposée serait : les restaurants qui ont au moins un menu dont le prix est supérieur à au moins un menu du restau 4 saisons.
+//restaurant[menu/@prix  > //restaurant[@nom="Les 4 saisons"]/menu/@prix]
+
+Donc on prend l'oppsé de cette requête en ajoutant NOT
+
+Un soution correcte est 
+//restaurant[ not(menu[ @prix >  //restaurant[@nom="Les 4 saisons"]/menu/@prix ] ) ]
+
+
+Attention à l'erreur "classique"
+//restaurant[menu/@prix  < //restaurant[@nom="Les 4 saisons"]/menu/@prix]
+Ca retourne les restau qui ont au moins un menu inférieur à un menu deq 4 saisons.
+
+
+17)  On retiourne des élements ville
+Utiliser les axes latéraux
+On peut commencer par trouver les villes qui ont au moins 1 restaurant 3 etoiles (un sur-ensemble de la réponse) 
+//ville[@nom = //restaurant[@etoile = 3] /@ville]
+Il faut modifier la condirtion //restaurant[@etoile = 3] 
+pour exprimer : un restaurant 3 etoile qui est suivi (dans le document) d'un AUTRE restau 3 étoile situé dans la meme ville 
+
+remplacer //restaurant[@etoile = 3]
+par
+//restaurant[@etoile = 3][@ville =  following-sibling::restaurant[@etoile = 3]/@ville]
+
+
+Une solution correcte est: 
+//ville[@nom =   //restaurant[@etoile = 3][@ville =  following-sibling::restaurant[@etoile = 3]/@ville]
+
+
+
+21a : bien connaitre les jokers *  
+
+/base/*/* : toues les eléments fils de tous les les eléments fils de base
+
+//* : tous les fils de tous les elements  (à vérifier que la racine est aussi retournée)
+
+
+/base/*[@* < 5]/@nom  : un joker * sur le nom d'un attribut.
+
+L'attribut nom de tout fils de la racine <base> qui a au moins un attribut dont la valeur est < 5.
+
+Rmq : si une ville avait un departement=4, elle serait dans le résultat de cette requete
+ 
+
+
+
+
+
+
+

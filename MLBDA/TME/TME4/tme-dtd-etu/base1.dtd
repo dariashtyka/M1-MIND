@@ -1,0 +1,8 @@
+<!-- type de donnnee pour le document base1.xml -->
+
+<!-- a completer ... -->
+
+<!ELEMENT base (restaurant ,ville)>
+
+
+

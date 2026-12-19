@@ -47,9 +47,20 @@ WHERE REF(p) IN (
 
 -- R6.	Donner le nom de chaque matière avec son nombre de pièces de bases.
 prompt 'R6:'
-
+-- choisir les matieres de PEiece de base
+-- SELECT value(p.mat).nom as m, COUNT(*)
+SELECT deref(p.mat).nom as m, COUNT(*)
+FROM LesPiecesBase p
+-- gorup by matiere
+GROUP BY p.mat;
+-- count nb de pieces
 
 -- R7.	Quelles sont les matières pour lesquelles il existe au moins 3 pièces de base ?
 prompt 'R7:'
+SELECT deref(p.mat).nom as m, COUNT(*) as nb_pieces
+FROM LesPiecesBase p
+-- gorup by matiere
+GROUP BY p.mat
+HAVING COUNT(*) >= 3;
 
 

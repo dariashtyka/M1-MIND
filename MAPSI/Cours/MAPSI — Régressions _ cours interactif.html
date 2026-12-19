@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAPSI — Régressions, cours interactif</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#66665f;--card:#fff;--bd:#e2e1da;--acc:#3b5bdb;
+--def:#e7efff;--defb:#3b5bdb;--ex:#e6f6ea;--exb:#2f9e44;--thm:#fff3d6;--thmb:#e08a00;--hint:#f3ecfa;--hintb:#8a4fd1;
+--pt:#1d1d1b;--line:#3b5bdb;--red:#d6336c;--grn:#2f9e44;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#ececea;--mut:#a3a39b;--card:#1e2026;--bd:#34363e;--acc:#8ea2ff;
+--def:#1e2744;--defb:#8ea2ff;--ex:#16301d;--exb:#69db7c;--thm:#3a2d10;--thmb:#ffb84d;--hint:#2a2036;--hintb:#c9a0ff;--pt:#ececea;--line:#8ea2ff;--red:#ff7aa8;--grn:#69db7c}}
+:root[data-theme="dark"]{--bg:#15161a;--fg:#ececea;--mut:#a3a39b;--card:#1e2026;--bd:#34363e;--acc:#8ea2ff;
+--def:#1e2744;--defb:#8ea2ff;--ex:#16301d;--exb:#69db7c;--thm:#3a2d10;--thmb:#ffb84d;--hint:#2a2036;--hintb:#c9a0ff;--pt:#ececea;--line:#8ea2ff;--red:#ff7aa8;--grn:#69db7c}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:4px 10px;border-radius:99px;border:1px solid var(--bd)}
+nav a.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+header h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:.4em 0 .2em}
+header p{color:var(--mut);margin:0 0 16px}
+section{margin-top:44px}
+h2{font-size:24px;margin:0 0 4px}
+h2 small{display:block;font-size:13px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.box{border-left:5px solid;border-radius:10px;padding:12px 16px;margin:14px 0}
+.box>b:first-child{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.def{background:var(--def);border-color:var(--defb)}.def>b:first-child{color:var(--defb)}
+.ex{background:var(--ex);border-color:var(--exb)}.ex>b:first-child{color:var(--exb)}
+.thm{background:var(--thm);border-color:var(--thmb)}.thm>b:first-child{color:var(--thmb)}
+.hint{background:var(--hint);border-color:var(--hintb);cursor:pointer}.hint summary{font-weight:600;color:var(--hintb)}
+.box p{margin:.3em 0}
+.math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.08em;text-align:center;margin:.5em 0;overflow-x:auto;white-space:nowrap}
+.key{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 16px;margin-top:14px}
+.key b{color:var(--acc)}
+.key ul{margin:.3em 0;padding-left:1.2em}
+.demo{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:16px 0}
+.demo h3{margin:0 0 6px;font-size:16px}
+canvas{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px;touch-action:manipulation}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px;font-size:14px}
+button{font:inherit;font-size:14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:5px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+input[type=range]{accent-color:var(--acc)}
+.out{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;margin-top:6px}
+.out b{color:var(--fg)}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.map a{flex:1 1 150px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:14px}
+.map a b{display:block;color:var(--acc)}
+.map a:hover{border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+.sc{overflow-x:auto}
+</style></head><body>
+<nav id="nav"></nav>
+<main>
+<header>
+<h1>Régressions : comprendre le cours pas à pas</h1>
+<p>MAPSI — cours 8. Chaque partie suit le même schéma : <b style="color:var(--defb)">Définition</b> → <b style="color:var(--exb)">Exemple</b> → <b style="color:var(--thmb)">Théorème</b> → à retenir, avec une démo interactive quand c’est utile.</p>
+<div class="map">
+<a href="#s1"><b>1. Intuition</b>expliquer Y par X</a>
+<a href="#s2"><b>2. Modèle linéaire</b>droite + bruit</a>
+<a href="#s3"><b>3. Moindres carrés</b>et maximum de vraisemblance</a>
+<a href="#s4"><b>4. Qualité : R²</b>variance expliquée</a>
+<a href="#s5"><b>5. Multi-dimension</b>écriture matricielle</a>
+<a href="#s6"><b>6. Non-linéaire</b>l’astuce des variables</a>
+<a href="#s7"><b>7. Généralisation</b>biais-variance, validation</a>
+<a href="#s8"><b>8. Optimisation</b>gradient, SGD, perceptron</a>
+</div>
+<div class="box hint" style="cursor:default"><b>Fil rouge</b>Observer des couples (x, y) → choisir une famille de modèles → définir un coût → trouver les paramètres qui le minimisent → vérifier que ça généralise sur de nouvelles données.</div>
+</header>
+
+<section id="s1"><h2><small>Partie 1</small>Intuition : qu’est-ce qu’une régression ?</h2>
+<div class="box def"><b>Définition — régression</b><p>Modèle qui explique une <i>variable continue</i> Y à partir d’une ou plusieurs variables X. Contrairement à la classification (Y = une classe), Y est un réel.</p></div>
+<div class="sc"><table><tr><th>Mot</th><th>Rôle</th><th>Synonymes</th></tr>
+<tr><td>X</td><td>ce qu’on utilise pour expliquer</td><td>variable exogène</td></tr>
+<tr><td>Y</td><td>ce qu’on veut expliquer / estimer</td><td>variable expliquée, endogène</td></tr>
+<tr><td>ℰ</td><td>ce que X n’explique pas</td><td>résidu, erreur, bruit</td></tr></table></div>
+<div class="box ex"><b>Exemples</b><p>Surface du logement (X) → prix au m² (Y) · quantité d’engrais (X) → rendement (Y) · plus : prix des voitures d’occasion, résistance du béton, consommation électrique…</p></div>
+<div class="box def"><b>Hypothèse de base</b><p>La relation est <i>imprécise</i> : Y = f(X) + ℰ. Comme ℰ est aléatoire, Y l’est aussi. X et Y ne jouent pas des rôles symétriques.</p></div>
+<details class="box hint"><summary>Teste-toi : dans « taux d’alcool → vitesse », qui est X ? qui est Y ?</summary><p>X = taux d’alcool (exogène), Y = vitesse (expliquée). On cherche à estimer Y connaissant X, pas l’inverse.</p></details>
+<div class="key"><b>À retenir</b><ul><li>Régression = prédire un réel.</li><li>Y = f(X) + bruit : le bruit explique pourquoi les points ne sont jamais exactement alignés.</li></ul></div></section>
+
+<section id="s2"><h2><small>Partie 2</small>Le modèle linéaire simple</h2>
+<div class="box def"><b>Définition — modèle linéaire</b><p>On dispose de n observations (xᵢ, yᵢ). On suppose</p><div class="math">Y = α + β X + ℰ, &nbsp; yᵢ = α + β xᵢ + ℰᵢ</div><p>α (ordonnée à l’origine) et β (pente) sont inconnus : on les <b>estime</b>, on ne peut pas les déterminer exactement.</p></div>
+<div class="box def"><b>Définition — bruit blanc gaussien</b><p>ℰ ~ 𝒩(0, σ), indépendant de X. Conséquence : E[Yᵢ] = α + β xᵢ, V[Yᵢ] = σ², donc <b>Yᵢ ~ 𝒩(α + β xᵢ, σ)</b>.</p></div>
+<div class="box def"><b>Définition — covariance</b><p>cov(X,Y) = E[(Y − E(Y))(X − E(X))] mesure la dépendance <i>linéaire</i> entre X et Y.</p></div>
+<div class="box thm"><b>Théorème — estimateurs analytiques</b><div class="math">β* = cov(X,Y) / σ²ₓ &nbsp;&nbsp; α* = E(Y) − β* E(X)</div></div>
+<details class="box hint"><summary>Indice de preuve (3 étapes)</summary><p>1) Prendre l’espérance : E(Y) = α + βE(X). 2) Soustraire : Y − E(Y) = β(X − E(X)) + ℰ, multiplier par (X − E(X)) et passer à l’espérance. 3) cov(ℰ,X) = 0 par hypothèse, donc cov(X,Y) = β σ²ₓ.</p></details>
+<div class="demo"><h3>Démo 1 — Place des points, la droite se calcule</h3>
+<canvas id="c1" width="720" height="340"></canvas>
+<div class="ctl"><span>Clique dans le graphique pour ajouter un point.</span><label><input type="checkbox" id="resid" checked> résidus eᵢ</label><button id="rst1">Réinitialiser</button><button id="clr1">Vider</button></div>
+<div class="out" id="o1"></div></div>
+<div class="box ex"><b>Exemple à essayer</b><p>Ajoute un point très au-dessus des autres : la pente bouge et R² baisse. Ajoute des points alignés : R² tend vers 1.</p></div>
+<div class="key"><b>À retenir</b><ul><li>β* = cov/variance de X : la pente vaut « combien Y bouge quand X bouge ».</li><li>La droite passe toujours par le point moyen (x̄, ȳ).</li></ul></div></section>
+
+<section id="s3"><h2><small>Partie 3</small>Moindres carrés et maximum de vraisemblance</h2>
+<div class="box def"><b>Définition — coût des moindres carrés</b><p>Résidu eᵢ = yᵢ − (a + b xᵢ). On minimise la somme des carrés des distances <i>verticales</i> :</p><div class="math">F(a,b) = Σᵢ [yᵢ − a − b xᵢ]²</div></div>
+<div class="box thm"><b>Théorème — conditions d’optimalité</b><p>∂F/∂a = 0 et ∂F/∂b = 0 forment un <b>système linéaire</b> 2×2 :</p><div class="math">[ n, Σxᵢ ; Σxᵢ, Σxᵢ² ] · [a ; b] = [ Σyᵢ ; Σxᵢyᵢ ]</div><p>Sa solution redonne exactement b = cov(x,y)/s²ₓ et a = ȳ − b x̄ de la partie 2.</p></div>
+<div class="box thm"><b>Théorème — lien avec le maximum de vraisemblance</b><p>Avec bruit gaussien et σ connu, la log-vraisemblance vaut</p><div class="math">log ℒ = Σᵢ [ −log(√(2π)σ) − (yᵢ − f(xᵢ))² / 2σ² ]</div><p>Maximiser log ℒ revient donc à <b>minimiser Σ(yᵢ − f(xᵢ))²</b> : deux points de vue, même solution.</p></div>
+<details class="box hint"><summary>Pourquoi les termes constants disparaissent ?</summary><p>−log(√(2π)σ) et 1/2σ² ne dépendent pas des paramètres θ (σ est connu). Maximiser −c·Σ(…)² avec c &gt; 0 équivaut à minimiser Σ(…)².</p></details>
+<div class="box ex"><b>Exemple — modèle quadratique</b><p>f(x) = αx² + βx + γ. Le gradient donne 3 équations linéaires en (α, β, γ) → système 3×3, résolu par factorisation (LU, QR, Cholesky), en Python avec <code>numpy.linalg.solve</code>.</p></div>
+<div class="key"><b>À retenir</b><ul><li>Approche probabiliste (max de vraisemblance) et approche par coût (minimiser) coïncident ici.</li><li>Résoudre = annuler le gradient ; ici le système est linéaire en les paramètres.</li></ul></div></section>
+
+<section id="s4"><h2><small>Partie 4</small>Mesurer la qualité : R²</h2>
+<div class="box def"><b>Définition — corrélation linéaire</b><div class="math">r = cov(X,Y) / (σₓ σᵧ), &nbsp; r ∈ [−1, 1]</div><p>Attention : r = 0 ne veut pas dire « indépendants » (une parabole ou un cercle peuvent avoir r = 0). r ne voit que le <i>linéaire</i>.</p></div>
+<div class="box def"><b>Définition — R²</b><p>Avec ŷᵢ = a + b xᵢ :</p><div class="math">R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)² = 1 − variance résiduelle / variance totale</div></div>
+<div class="box thm"><b>Théorème — décomposition de la variance</b><div class="math">s²ᵧ = (1/n)Σ(ŷᵢ − ȳ)² + (1/n)Σeᵢ² &nbsp; (totale = expliquée + résiduelle)</div><p>car le terme croisé vaut cov(eᵢ, ŷᵢ) = b·cov(eᵢ, xᵢ) = 0. Et en régression simple : <b>R² = r²</b>, R² ∈ [0,1].</p></div>
+<div class="box ex"><b>Exemple</b><p>R² = 0,9 : 90 % de la variance de Y est expliquée par le modèle. Vérifie-le dans la démo 1 en déplaçant les points.</p></div>
+<div class="key"><b>À retenir</b><ul><li>R² proche de 1 → le modèle linéaire rend bien compte de la liaison.</li><li>R² petit peut venir du bruit <i>ou</i> d’une relation non linéaire (voir partie 6).</li></ul></div></section>
+
+<section id="s5"><h2><small>Partie 5</small>Plusieurs variables : écriture matricielle</h2>
+<div class="box def"><b>Définition — données multi-dimensionnelles</b><p>X est une matrice N×d : xᵢⱼ = valeur de la caractéristique j pour l’échantillon i. Modèle : f(xᵢ) = Σⱼ xᵢⱼ wⱼ + b. But : estimer E[Y | X₁,…,X_d].</p></div>
+<div class="box def"><b>Astuce du biais</b><p>On ajoute une colonne de 1 : xᵢ† = [xᵢ, 1] et w† = [w, b]. Alors f(xᵢ) = ⟨xᵢ†, w†⟩ et le coût devient (Xw − Y)ᵀ(Xw − Y).</p></div>
+<div class="box thm"><b>Théorème — équations normales</b><div class="math">∇ᵥC = 2Xᵀ(Xw − Y) = 0 ⇔ XᵀX w = XᵀY</div><p>Système linéaire avec XᵀX ∈ ℝ^{d×d} et XᵀY ∈ ℝ^{d×1}.</p></div>
+<div class="box ex"><b>Exemple</b><p>Prix d’un logement avec d = 3 caractéristiques (surface, étage, distance) + biais : on résout un système 4×4.</p></div>
+<div class="key"><b>À retenir</b><ul><li>Forme matricielle : plus courte, sans boucle, très rapide (GPU).</li><li>Quand d grandit, le modèle devient plus « expressif » (voir partie 7).</li></ul></div></section>
+
+<section id="s6"><h2><small>Partie 6</small>Passer au non-linéaire</h2>
+<div class="box def"><b>Définition — régression dans un espace de caractéristiques étendu</b><p>Pour un modèle quadratique on construit Xₑ = [1, X, X·X] (produit terme à terme) puis on résout XₑᵀXₑ wₑ = XₑᵀY. Le modèle est non linéaire en x mais <b>linéaire en w</b> : mêmes équations.</p></div>
+<div class="box ex"><b>Exemple — changement de variable</b><p>Y = e^{−1 + 0,5X²} ⇒ ln Y = −1 + 0,5X². Avec Y′ = ln Y et X′ = X², on retrouve Y′ = −1 + 0,5X′ : une droite.</p></div>
+<div class="box thm"><b>Idée clé</b><p>« Linéaire » désigne la dépendance par rapport aux <i>paramètres</i>, pas par rapport à x. Monter le degré donne plus de flexibilité… mais jusqu’où ? → partie 7.</p></div>
+<div class="key"><b>À retenir</b><ul><li>Même algorithme, nouvelles colonnes.</li><li>Choisir le degré est un problème de sélection de modèle.</li></ul></div></section>
+
+<section id="s7"><h2><small>Partie 7</small>Généralisation et sélection de modèle</h2>
+<div class="box def"><b>Définition — généralisation</b><p>Bien prédire sur des données de <b>test</b> (jamais vues), pas seulement sur l’apprentissage. Hypothèse standard : P_train(x,y) = P_test(x,y). Ne jamais évaluer sur l’ensemble d’apprentissage !</p></div>
+<div class="box def"><b>Définition — expressivité, sous- et sur-apprentissage</b><p><b>Expressivité</b> = capacité à représenter des fonctions complexes (ex. nombre de paramètres). Trop faible → <b>sous-apprentissage</b> (biais fort). Trop forte → <b>sur-apprentissage</b> (variance forte : apprentissage « par cœur » de l’échantillon).</p></div>
+<div class="box thm"><b>Théorème — dilemme biais-variance</b><div class="math">Erreur de test attendue = Variance + Bruit + Biais²</div><p>Quand la complexité augmente, le biais diminue et la variance augmente : l’erreur totale a un minimum, la complexité optimale.</p></div>
+<div class="demo"><h3>Démo 2 — Degré du polynôme : apprentissage vs test</h3>
+<canvas id="c2" width="720" height="320"></canvas>
+<div class="ctl"><label>Degré M = <b id="dv">3</b> <input type="range" id="deg" min="0" max="9" value="3"></label><button id="new2">Nouveau tirage</button></div>
+<div class="out" id="o2"></div></div>
+<p style="color:var(--mut);font-size:14px">Vert : vraie fonction sin(2πx) · rouge : modèle ajusté · points : 10 données d’apprentissage bruitées. Monte M jusqu’à 9 : l’erreur d’apprentissage tombe vers 0 mais l’erreur de test explose.</p>
+<div class="box def"><b>Définition — validation croisée (k folds)</b><p>3 jeux : <b>apprentissage</b> (optimiser les paramètres), <b>validation</b> (choisir le meilleur modèle), <b>test</b> (évaluer le modèle final). On partitionne le train en sous-ensembles, on moyenne les performances en validation, puis on ré-entraîne sur tout le train. <b>Leave-one-out</b> : validation de taille 1.</p></div>
+<div class="box ex"><b>Exemple — chaîne de Markov (TME 6)</b><p>Trop d’états : une transition jamais vue donne a₁₁ = 0, donc une vraisemblance nulle pour toute séquence qui la contient. Remède possible : ajouter 1 à chaque case lors du comptage (lissage).</p></div>
+<details class="box hint"><summary>Teste-toi : pourquoi le choix de M ne peut-il pas se faire sur l’erreur d’apprentissage ?</summary><p>Elle décroît toujours quand M augmente : elle récompenserait le sur-apprentissage. Il faut un jeu de validation ou une validation croisée.</p></details>
+<div class="key"><b>À retenir</b><ul><li>Apprentissage statistique ≠ simple optimisation.</li><li>Choisir la complexité avec la validation, évaluer une seule fois sur le test.</li></ul></div></section>
+
+<section id="s8"><h2><small>Partie 8</small>Optimisation : quand il n’y a pas de formule</h2>
+<div class="box def"><b>Définition — cadre général</b><p>Données xᵢ ∈ ℝᵈ, couples (xᵢ, yᵢ) indépendants. On cherche f_θ telle que f_θ(x) approche y, en minimisant un coût Σᵢ Δ(f_θ(xᵢ), yᵢ). Moindres carrés : Δ = (f − y)². Coût charnière (y ∈ {+1,−1}) : Δ = (−y f)₊.</p></div>
+<div class="box thm"><b>Algorithme — descente de gradient</b><div class="math">wᵗ⁺¹ = wᵗ − ε ∇ᵥC</div><p>Si ε est assez petit et les itérations assez nombreuses, on trouve w*.</p></div>
+<div class="demo"><h3>Démo 3 — Effet du pas ε sur C(w) = (w − 2)² + 0,5</h3>
+<canvas id="c3" width="720" height="260"></canvas>
+<div class="ctl"><label>ε = <b id="ev">0,10</b> <input type="range" id="eps" min="0.02" max="1.1" step="0.01" value="0.1"></label><button id="stp">Pas</button><button id="run">10 pas</button><button id="rst3">Reset</button></div>
+<div class="out" id="o3"></div></div>
+<div class="box ex"><b>À observer</b><p>Ici ∇C = 2(w − 2), donc wᵗ⁺¹ − 2 = (1 − 2ε)(wᵗ − 2). Si ε &lt; 1 ça converge (ε = 0,5 : en un pas !), si ε &gt; 1 ça diverge.</p></div>
+<div class="box def"><b>Gradient stochastique (ADALINE)</b><p>C = Σ Cᵢ avec Cᵢ = (xᵢw − yᵢ)². À chaque itération : tirer un i au hasard, calculer ∇Cᵢ = 2xᵢᵀ(xᵢw − yᵢ), mettre à jour w ← w − ε∇Cᵢ. Beaucoup moins coûteux que le gradient complet.</p></div>
+<div class="box def"><b>Perceptron (classification binaire)</b><p>Coût charnière C = Σ(−yᵢxᵢw)₊. Tirer i ; <b>si yᵢxᵢw ≤ 0</b> (erreur), ∇Cᵢ = −yᵢxᵢᵀ et w ← w − ε∇Cᵢ. Sinon on ne touche à rien.</p></div>
+<div class="key"><b>À retenir</b><ul><li>Même squelette : initialiser, calculer le gradient, mettre à jour.</li><li>Seul le coût change : carré → ADALINE, charnière → perceptron.</li></ul></div></section>
+
+<section id="s9"><h2><small>Récapitulatif</small>Formules à connaître</h2>
+<div class="sc"><table>
+<tr><th>Notion</th><th>Formule</th></tr>
+<tr><td>Modèle</td><td>Y = α + βX + ℰ, ℰ ~ 𝒩(0,σ)</td></tr>
+<tr><td>Estimateurs</td><td>β* = cov(X,Y)/σ²ₓ ; α* = E(Y) − β*E(X)</td></tr>
+<tr><td>Coût</td><td>F(a,b) = Σ(yᵢ − a − bxᵢ)²</td></tr>
+<tr><td>Équations normales</td><td>XᵀXw = XᵀY</td></tr>
+<tr><td>R²</td><td>1 − Σeᵢ²/Σ(yᵢ − ȳ)² = r²</td></tr>
+<tr><td>Biais-variance</td><td>Erreur = variance + bruit + biais²</td></tr>
+<tr><td>Gradient / SGD</td><td>wᵗ⁺¹ = wᵗ − ε∇C ou − ε∇Cᵢ</td></tr>
+<tr><td>Perceptron</td><td>si yᵢxᵢw ≤ 0 : w ← w + ε yᵢxᵢᵀ</td></tr></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr=(x,d=3)=>(+x).toFixed(d).replace('.',',');
+// nav
+const secs=[...document.querySelectorAll('section')],nav=$('nav'),names=['Intuition','Linéaire','Moindres carrés','R²','Multi-dim','Non-linéaire','Généralisation','Optimisation','Formules'];
+secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=names[i];nav.appendChild(a)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}}),{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+// rng
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>(r()+r()+r()+r()-2)*1.7;
+// Demo 1
+const c1=$('c1'),g1=c1.getContext('2d');let P=[];
+function init1(){const r=rng(7);P=[];for(let i=0;i<14;i++){const x=0.5+r()*9;P.push([x,Math.max(.2,Math.min(9.8,1+0.7*x+(r()-.5)*3))])}}
+const X1=x=>40+x/10*(720-60),Y1=y=>340-30-y/10*(340-50);
+function fit1(){const n=P.length;if(n<2)return null;const mx=P.reduce((s,p)=>s+p[0],0)/n,my=P.reduce((s,p)=>s+p[1],0)/n;
+let cv=0,vx=0,vy=0;P.forEach(p=>{cv+=(p[0]-mx)*(p[1]-my);vx+=(p[0]-mx)**2;vy+=(p[1]-my)**2});if(vx<1e-9)return null;
+const b=cv/vx,a=my-b*mx;let sse=0;P.forEach(p=>sse+=(p[1]-a-b*p[0])**2);return{a,b,mx,my,r2:vy>0?1-sse/vy:1,r:vy>0?cv/Math.sqrt(vx*vy):0}}
+function draw1(){const g=g1;g.clearRect(0,0,720,340);g.strokeStyle=css('--bd');g.lineWidth=1;g.beginPath();g.moveTo(40,10);g.lineTo(40,310);g.lineTo(710,310);g.stroke();
+g.fillStyle=css('--mut');g.font='13px system-ui';g.fillText('X',700,328);g.fillText('Y',22,18);
+const f=fit1();if(f){if($('resid').checked){g.strokeStyle=css('--red');g.lineWidth=1.5;P.forEach(p=>{g.beginPath();g.moveTo(X1(p[0]),Y1(p[1]));g.lineTo(X1(p[0]),Y1(f.a+f.b*p[0]));g.stroke()})}
+g.strokeStyle=css('--line');g.lineWidth=2.5;g.beginPath();g.moveTo(X1(0),Y1(f.a));g.lineTo(X1(10),Y1(f.a+f.b*10));g.stroke();
+g.fillStyle=css('--grn');g.beginPath();g.arc(X1(f.mx),Y1(f.my),5,0,7);g.fill()}
+g.fillStyle=css('--pt');P.forEach(p=>{g.beginPath();g.arc(X1(p[0]),Y1(p[1]),4,0,7);g.fill()});
+$('o1').innerHTML=f?`n = <b>${P.length}</b> · β* = <b>${fr(f.b)}</b> · α* = <b>${fr(f.a)}</b> · r = <b>${fr(f.r)}</b> · R² = <b>${fr(f.r2)}</b> <span style="color:var(--grn)">(● point moyen)</span>`:'Ajoute au moins 2 points (avec des x différents).'}
+c1.addEventListener('click',e=>{const R=c1.getBoundingClientRect(),px=(e.clientX-R.left)*720/R.width,py=(e.clientY-R.top)*340/R.height;
+const x=(px-40)/660*10,y=(310-py)/260*10;if(x>=0&&x<=10&&y>=0&&y<=10){P.push([x,y]);draw1()}});
+$('resid').onchange=draw1;$('rst1').onclick=()=>{init1();draw1()};$('clr1').onclick=()=>{P=[];draw1()};
+// Demo 2
+const c2=$('c2'),g2=c2.getContext('2d');let TR=[],TE=[];
+function gen2(seed){const r=rng(seed);TR=[];TE=[];for(let i=0;i<10;i++){const x=i/9;TR.push([x,Math.sin(2*Math.PI*x)+0.25*gauss(r)])}
+const q=rng(99);for(let i=0;i<100;i++){const x=q();TE.push([x,Math.sin(2*Math.PI*x)+0.25*gauss(q)])}}
+function polyfit(d){const m=d+1,A=[],b=[];for(let i=0;i<m;i++){A.push(new Array(m).fill(0));b.push(0)}
+TR.forEach(([x,y])=>{for(let i=0;i<m;i++){b[i]+=y*x**i;for(let j=0;j<m;j++)A[i][j]+=x**(i+j)}});
+for(let i=0;i<m;i++)A[i][i]+=1e-9;
+for(let i=0;i<m;i++){let p=i;for(let k=i+1;k<m;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+for(let k=i+1;k<m;k++){const f=A[k][i]/A[i][i];for(let j=i;j<m;j++)A[k][j]-=f*A[i][j];b[k]-=f*b[i]}}
+const w=new Array(m).fill(0);for(let i=m-1;i>=0;i--){let s=b[i];for(let j=i+1;j<m;j++)s-=A[i][j]*w[j];w[i]=s/A[i][i]}return w}
+const ev=(w,x)=>w.reduce((s,c,i)=>s+c*x**i,0),mse=(w,D)=>D.reduce((s,[x,y])=>s+(ev(w,x)-y)**2,0)/D.length;
+let seed2=11;
+function draw2(){const d=+$('deg').value;$('dv').textContent=d;const w=polyfit(d),g=g2,X=x=>40+x*650,Y=y=>160-y*85;
+g.clearRect(0,0,720,320);g.strokeStyle=css('--bd');g.beginPath();g.moveTo(40,160);g.lineTo(700,160);g.moveTo(40,10);g.lineTo(40,310);g.stroke();
+g.lineWidth=2.5;g.strokeStyle=css('--grn');g.beginPath();for(let i=0;i<=100;i++){const x=i/100;g[i?'lineTo':'moveTo'](X(x),Y(Math.sin(2*Math.PI*x)))}g.stroke();
+g.strokeStyle=css('--red');g.beginPath();for(let i=0;i<=200;i++){const x=i/200,y=Math.max(-1.8,Math.min(1.8,ev(w,x)));g[i?'lineTo':'moveTo'](X(x),Y(y))}g.stroke();
+g.fillStyle=css('--pt');TR.forEach(([x,y])=>{g.beginPath();g.arc(X(x),Y(y),4.5,0,7);g.fill()});
+const a=mse(w,TR),t=mse(w,TE);$('o2').innerHTML=`Erreur d’apprentissage : <b>${fr(a)}</b> · erreur de test : <b style="color:var(--red)">${t>100?'&gt; 100':fr(t)}</b>`+(d<=1?' — sous-apprentissage':d>=8?' — sur-apprentissage':'')}
+$('deg').oninput=draw2;$('new2').onclick=()=>{gen2(seed2+=13);draw2()};
+// Demo 3
+const c3=$('c3'),g3=c3.getContext('2d');let w3=-0.5,it=0;
+const C3=w=>(w-2)**2+0.5,Xw=w=>40+(w+1)/6*650,Yc=c=>240-c/10*220;
+function draw3(){const g=g3;g.clearRect(0,0,720,260);g.strokeStyle=css('--bd');g.beginPath();g.moveTo(40,240);g.lineTo(710,240);g.stroke();
+g.strokeStyle=css('--line');g.lineWidth=2.5;g.beginPath();for(let i=0;i<=120;i++){const w=-1+i/20;g[i?'lineTo':'moveTo'](Xw(w),Yc(Math.min(C3(w),10)))}g.stroke();
+const wc=Math.max(-1,Math.min(5,w3)),cc=Math.min(C3(w3),10);g.fillStyle=css('--red');g.beginPath();g.arc(Xw(wc),Yc(cc),7,0,7);g.fill();
+g.fillStyle=css('--mut');g.font='13px system-ui';g.fillText('w*=2',Xw(2)-12,256);
+$('o3').innerHTML=`itération <b>${it}</b> · w = <b>${Math.abs(w3)>1e6?'∞ (diverge)':fr(w3)}</b> · C(w) = <b>${C3(w3)>1e6?'∞':fr(C3(w3))}</b>`}
+const step3=()=>{w3-=+$('eps').value*2*(w3-2);it++};
+$('stp').onclick=()=>{step3();draw3()};$('run').onclick=()=>{for(let i=0;i<10;i++)step3();draw3()};
+$('rst3').onclick=()=>{w3=-0.5;it=0;draw3()};$('eps').oninput=()=>{$('ev').textContent=fr($('eps').value,2);w3=-0.5;it=0;draw3()};
+init1();draw1();gen2(11);draw2();draw3();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw1();draw2();draw3()});
+</script></body></html>
